@@ -26,6 +26,7 @@ export class Game {
   readonly score: [number, number] = [0, 0];
   readonly paddles: [number, number] = [HEIGHT / 2, HEIGHT / 2];
   ball = { x: WIDTH / 2, y: HEIGHT / 2, vx: 0, vy: 0 };
+  hits = 0; // by paddles since the serve
   private serveIn = SERVE_DELAY;
   private readonly random: () => number;
 
@@ -77,6 +78,7 @@ export class Game {
     const angle = (this.random() * 2 - 1) * MAX_SERVE;
     this.ball = { x: WIDTH / 2, y: HEIGHT / 2, vx: 0, vy: 0 };
     this.launch(START_SPEED, angle, toward === LEFT ? -1 : 1);
+    this.hits = 0;
     this.serveIn = SERVE_DELAY;
   }
 
@@ -112,6 +114,7 @@ export class Game {
     // Where the ball meets the paddle sets its angle: flat off the middle, steep off the ends
     const speed = Math.min(MAX_SPEED, Math.hypot(ball.vx, ball.vy) * SPEED_UP);
     ball.x = front;
+    this.hits++;
     this.launch(speed, offset * MAX_BOUNCE, side === LEFT ? 1 : -1);
     return true;
   }

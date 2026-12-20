@@ -52,6 +52,7 @@ test('both paddles return the ball faster', () => {
     assert.equal(nextEvent(game), 'paddle');
     assert.equal(Math.sign(game.ball.vx), -Math.sign(vx));
     assert.ok(Math.abs(game.ball.vx) > 400);
+    assert.equal(game.hits, 1);
   }
 });
 
@@ -66,9 +67,11 @@ test('the ball leaves at an angle set by where it meets the paddle', () => {
 
 test('a missed ball scores, and is served to whoever missed', () => {
   const game = rally({ vx: -400 });
+  game.hits = 5;
   game.placePaddle(LEFT, 0);
   assert.equal(nextEvent(game), 'score');
   assert.deepEqual(game.score, [0, 1]);
+  assert.equal(game.hits, 0);
   assert.ok(game.ball.vx < 0);
 });
 

@@ -4,12 +4,19 @@ import {
 
 const RESOLUTION = 2; // canvas pixels per field unit, to stay sharp on dense screens
 const DIGIT_PIXEL = 14;
+const HOTTEST = 40; // paddle hits, well past the ball's top speed, so that long rallies keep changing
 
 // 3 by 5 pixels, row by row
 const DIGITS = [
   '111101101101111', '010010010010010', '111001111100111', '111001111001111', '101101111001001',
   '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111'
 ];
+
+/** The ball warms up over a rally, from white through pale orange to red */
+export function ballColor (hits: number): string {
+  const heat = Math.min(1, hits / HOTTEST);
+  return `hsl(${60 - 60 * heat} 100% ${100 - 40 * heat}%)`;
+}
 
 export class Renderer {
   readonly canvas = document.createElement('canvas');
@@ -41,6 +48,7 @@ export class Renderer {
     context.fillStyle = '#fff';
     this.drawPaddle(PADDLE_INSET, game.paddles[LEFT]);
     this.drawPaddle(WIDTH - PADDLE_INSET - PADDLE_WIDTH, game.paddles[RIGHT]);
+    context.fillStyle = ballColor(game.hits);
     context.fillRect(game.ball.x - BALL_SIZE / 2, game.ball.y - BALL_SIZE / 2, BALL_SIZE, BALL_SIZE);
   }
 

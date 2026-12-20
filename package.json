@@ -1,6 +1,6 @@
 {
   "name": "pong",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "The classic, against the computer or a friend",
   "scripts": {
     "start": "vite",
