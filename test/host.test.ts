@@ -9,7 +9,6 @@ function frame (): { sent: unknown[], parent: object, receive: (event: object) =
   let receive = (_event: object): void => {};
   const window = {
     parent,
-    location: { origin: 'https://site' },
     addEventListener: (_type: string, listener: typeof receive) => { receive = listener; }
   };
   Object.defineProperty(globalThis, 'window', { value: window, configurable: true });
@@ -29,14 +28,13 @@ test('a framed game takes its volume from the page around it', () => {
   onHostVolume((volume) => { volumes.push(volume); });
   assert.deepEqual(sent, [{ type: 'game:uses', services: ['volume'] }]);
 
-  const message = { source: parent, origin: 'https://site', data: { type: 'site:volume', volume: 0.5 } };
+  const message = { source: parent, data: { type: 'host:volume', volume: 0.5 } };
   receive(message);
-  receive({ ...message, data: { type: 'site:volume', volume: 7 } });
+  receive({ ...message, data: { type: 'host:volume', volume: 7 } });
   assert.deepEqual(volumes, [0.5, 1]);
 
   receive({ ...message, source: {} });
-  receive({ ...message, origin: 'https://elsewhere' });
-  receive({ ...message, data: { type: 'site:volume', volume: 'loud' } });
+  receive({ ...message, data: { type: 'host:volume', volume: 'loud' } });
   receive({ ...message, data: null });
   assert.deepEqual(volumes, [0.5, 1]);
 });
