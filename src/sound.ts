@@ -1,6 +1,7 @@
 import type { GameEvent } from './game.ts';
 
-const STORAGE_KEY = 'pong-muted';
+const STORAGE_KEY = 'backhand-muted';
+const OLD_STORAGE_KEY = 'pong-muted'; // from before the game was renamed
 const VOLUME = 0.08;
 
 const tones: Record<GameEvent, { pitch: number, seconds: number }> = {
@@ -17,7 +18,7 @@ export class Sound {
 
   constructor () {
     try {
-      this.muted = localStorage.getItem(STORAGE_KEY) === 'true';
+      this.muted = (localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(OLD_STORAGE_KEY)) === 'true';
     } catch { /* Storage can be blocked; the setting just won't be kept */ }
   }
 
