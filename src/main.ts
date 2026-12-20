@@ -1,5 +1,6 @@
 import { Computer } from './computer.ts';
 import { Game, LEFT, RIGHT, WINNING_SCORE } from './game.ts';
+import { onHostVolume } from './host.ts';
 import { Input } from './input.ts';
 import { Renderer } from './renderer.ts';
 import { Sound } from './sound.ts';
@@ -70,6 +71,12 @@ class PongGame extends HTMLElement {
     window.removeEventListener('pointermove', this.onPointer);
     window.removeEventListener('blur', this.pause);
     document.removeEventListener('visibilitychange', this.pause);
+  }
+
+  /** Hands the volume, from 0 to 1, to whatever is around the game. The game's own sound button goes away. */
+  setVolume (volume: number): void {
+    this.sound.hostVolume = volume;
+    this.soundButton.hidden = true;
   }
 
   private button (label: string, onClick: () => void, className = ''): HTMLButtonElement {
@@ -193,3 +200,7 @@ class PongGame extends HTMLElement {
 }
 
 customElements.define('pong-game', PongGame);
+
+onHostVolume((volume) => {
+  document.querySelectorAll<PongGame>('pong-game').forEach((game) => { game.setVolume(volume); });
+});
