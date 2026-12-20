@@ -6,7 +6,7 @@ import { onHostVolume } from '../src/host.ts';
 function frame (): { sent: unknown[], parent: object, receive: (event: object) => void } {
   const sent: unknown[] = [];
   const parent = { postMessage: (message: unknown) => { sent.push(message); } };
-  let receive = (_event: object): void => {};
+  let receive: (event: object) => void = () => {};
   const window = {
     parent,
     addEventListener: (_type: string, listener: typeof receive) => { receive = listener; }
