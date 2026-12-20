@@ -3,14 +3,22 @@ import {
 } from './game.ts';
 
 const RESOLUTION = 2; // canvas pixels per field unit, to stay sharp on dense screens
-const DIGIT_PIXEL = 14;
 const HOTTEST = 40; // paddle hits, well past the ball's top speed, so that long rallies keep changing
 
-// 3 by 5 pixels, row by row
-const DIGITS = [
-  '111101101101111', '010010010010010', '111001111100111', '111001111001111', '101101111001001',
-  '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111'
-];
+const SIDELINE = 60; // from the top and bottom
+const SERVICE_LINE = 210; // from the net
+const SCORE_Y = 135;
+const TRAIL = 90; // length, in field units
+const TRAIL_SPACING = 3;
+
+const COURT = '#17376b';
+const ALLEY = '#122c57';
+const LINES = 'rgb(255 255 255 / .22)';
+const NET = 'rgb(255 255 255 / .5)';
+const SCORE = 'rgb(255 255 255 / .3)';
+const PADDLES = ['#5fe3c0', '#c9a6ff'] as const; // clear of the ball's white to red
+
+interface Point { x: number, y: number }
 
 /** The ball warms up over a rally, from white through pale orange to red */
 export function ballColor (hits: number): string {
@@ -18,9 +26,13 @@ export function ballColor (hits: number): string {
   return `hsl(${60 - 60 * heat} 100% ${100 - 40 * heat}%)`;
 }
 
+const distance = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
+
 export class Renderer {
   readonly canvas = document.createElement('canvas');
   private readonly context: CanvasRenderingContext2D;
+  private ball: Point | undefined;
+  private trail: Point[] = []; // where the ball has been, newest first
 
   constructor () {
     this.canvas.width = WIDTH * RESOLUTION;
@@ -34,39 +46,95 @@ export class Renderer {
   }
 
   draw (game: Game): void {
+    this.drawCourt();
+    this.drawScore(game.score[LEFT], WIDTH / 2 - SERVICE_LINE / 2);
+    this.drawScore(game.score[RIGHT], WIDTH / 2 + SERVICE_LINE / 2);
+    this.drawPaddle(PADDLE_INSET, game.paddles[LEFT], PADDLES[LEFT]);
+    this.drawPaddle(WIDTH - PADDLE_INSET - PADDLE_WIDTH, game.paddles[RIGHT], PADDLES[RIGHT]);
+
+    this.context.fillStyle = ballColor(game.hits);
+    this.followBall(game.ball);
+    this.drawTrail();
+    this.drawDot(game.ball, BALL_SIZE / 2);
+  }
+
+  private drawCourt (): void {
     const { context } = this;
-    context.fillStyle = '#000';
+    context.fillStyle = ALLEY;
     context.fillRect(0, 0, WIDTH, HEIGHT);
+    context.fillStyle = COURT;
+    context.fillRect(0, SIDELINE, WIDTH, HEIGHT - 2 * SIDELINE);
 
-    context.fillStyle = '#777';
-    for (let y = 10; y < HEIGHT; y += 30) {
-      context.fillRect(WIDTH / 2 - 2, y, 4, 16);
+    context.fillStyle = LINES;
+    for (const y of [SIDELINE, HEIGHT - SIDELINE]) {
+      context.fillRect(0, y - 1, WIDTH, 2);
     }
-    this.drawScore(game.score[LEFT], WIDTH / 4);
-    this.drawScore(game.score[RIGHT], WIDTH * 3 / 4);
-
-    context.fillStyle = '#fff';
-    this.drawPaddle(PADDLE_INSET, game.paddles[LEFT]);
-    this.drawPaddle(WIDTH - PADDLE_INSET - PADDLE_WIDTH, game.paddles[RIGHT]);
-    context.fillStyle = ballColor(game.hits);
-    context.fillRect(game.ball.x - BALL_SIZE / 2, game.ball.y - BALL_SIZE / 2, BALL_SIZE, BALL_SIZE);
+    for (const x of [WIDTH / 2 - SERVICE_LINE, WIDTH / 2 + SERVICE_LINE]) {
+      context.fillRect(x - 1, SIDELINE + 1, 2, HEIGHT - 2 * SIDELINE - 2);
+    }
+    context.fillRect(WIDTH / 2 - SERVICE_LINE + 1, HEIGHT / 2 - 1, 2 * SERVICE_LINE - 2, 2);
+    context.fillStyle = NET;
+    context.fillRect(WIDTH / 2 - 1.5, 0, 3, HEIGHT);
   }
 
-  private drawPaddle (x: number, y: number): void {
-    this.context.fillRect(x, y - PADDLE_HEIGHT / 2, PADDLE_WIDTH, PADDLE_HEIGHT);
+  private drawPaddle (x: number, y: number, color: string): void {
+    const { context } = this;
+    context.fillStyle = color;
+    context.beginPath();
+    context.roundRect(x, y - PADDLE_HEIGHT / 2, PADDLE_WIDTH, PADDLE_HEIGHT, PADDLE_WIDTH / 2);
+    context.fill();
   }
 
-  private drawScore (score: number, centerX: number): void {
-    const digits = [...String(score)];
-    const left = centerX - (digits.length * 4 - 1) * DIGIT_PIXEL / 2;
-    digits.forEach((digit, position) => {
-      [...DIGITS[Number(digit)]].forEach((pixel, i) => {
-        if (pixel === '1') {
-          const x = left + (position * 4 + i % 3) * DIGIT_PIXEL;
-          const y = 40 + Math.floor(i / 3) * DIGIT_PIXEL;
-          this.context.fillRect(x, y, DIGIT_PIXEL, DIGIT_PIXEL);
-        }
-      });
+  private drawScore (score: number, x: number): void {
+    const { context } = this;
+    context.fillStyle = SCORE;
+    context.font = '600 80px system-ui, sans-serif';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText(String(score), x, SCORE_Y);
+  }
+
+  /** Each serve is a new ball, which starts a new trail */
+  private followBall (ball: Point): void {
+    if (ball !== this.ball) {
+      this.ball = ball;
+      this.trail = [];
+    }
+    this.trail.unshift({ x: ball.x, y: ball.y });
+    let length = 0;
+    const end = this.trail.findIndex((point, i) => {
+      length += i === 0 ? 0 : distance(this.trail[i - 1], point);
+      return length > TRAIL;
     });
+    if (end !== -1) {
+      this.trail.length = end + 1;
+    }
+  }
+
+  /** Evenly spaced dots, so that the trail looks the same at any frame rate */
+  private drawTrail (): void {
+    const { context, trail } = this;
+    let travelled = 0; // from the ball to the start of this piece
+    let next = TRAIL_SPACING;
+    for (let i = 1; i < trail.length; i++) {
+      const from = trail[i - 1];
+      const to = trail[i];
+      const length = distance(from, to);
+      for (; next <= travelled + length && next < TRAIL; next += TRAIL_SPACING) {
+        const along = (next - travelled) / length;
+        const left = 1 - next / TRAIL;
+        context.globalAlpha = 0.16 * left;
+        this.drawDot({ x: from.x + (to.x - from.x) * along, y: from.y + (to.y - from.y) * along },
+          BALL_SIZE / 2 * (0.4 + 0.6 * left));
+      }
+      travelled += length;
+    }
+    context.globalAlpha = 1;
+  }
+
+  private drawDot ({ x, y }: Point, radius: number): void {
+    this.context.beginPath();
+    this.context.arc(x, y, radius, 0, 2 * Math.PI);
+    this.context.fill();
   }
 }
