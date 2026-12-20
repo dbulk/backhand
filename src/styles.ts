@@ -3,7 +3,7 @@ export default `
 :host {
   display: block;
   height: 100%;
-  min-height: 320px;
+  min-height: 240px;
   overflow: auto;
   container-type: size;
   background: #17181a;
