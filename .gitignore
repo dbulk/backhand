@@ -1,5 +1,3 @@
 node_modules/
 /dist/
 .vscode/
-*.js
-*.js.map
