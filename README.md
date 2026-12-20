@@ -1,18 +1,18 @@
-# Pong
+# Backhand
 
-The classic, against the computer or a friend.
+Two paddles and a ball, against the computer or a friend.
 
-![Pong](screenshot.webp)
+![Backhand](screenshot.webp)
 
 ## Put it on your site
 
-Unzip the [latest release](https://github.com/dbulk/pong/releases/latest) into a folder on your site and frame it:
+Unzip the [latest release](https://github.com/dbulk/backhand/releases/latest) into a folder on your site and frame it:
 
 ```html
-<iframe src="/pong/" title="Pong" width="100%" height="700"></iframe>
+<iframe src="/backhand/" title="Backhand" width="100%" height="700"></iframe>
 ```
 
-It fits whatever size the frame is. The sound setting is kept in `localStorage` as `pong-muted`.
+It fits whatever size the frame is. The sound setting is kept in `localStorage` as `backhand-muted`.
 
 ### Volume
 

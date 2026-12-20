@@ -38,7 +38,7 @@ jobs:
 
       - name: Zip the build
         run: |
-          name="pong-${GITHUB_REF_NAME//\//-}"
+          name="backhand-${GITHUB_REF_NAME//\//-}"
           cp LICENSE screenshot.webp dist/
           (cd dist && zip -qr "../$name.zip" .)
           echo "ZIP=$name.zip" >> "$GITHUB_ENV"

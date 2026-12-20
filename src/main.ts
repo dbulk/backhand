@@ -23,7 +23,7 @@ function el<K extends keyof HTMLElementTagNameMap> (
   return node;
 }
 
-class PongGame extends HTMLElement {
+class BackhandGame extends HTMLElement {
   private game = new Game();
   private computer = new Computer();
   private players = 1;
@@ -42,11 +42,11 @@ class PongGame extends HTMLElement {
   constructor () {
     super();
     this.renderer.canvas.role = 'img';
-    this.renderer.canvas.ariaLabel = 'Pong table';
+    this.renderer.canvas.ariaLabel = 'Backhand court';
     this.attachShadow({ mode: 'open' }).append(
       el('style', {}, styles),
       el('div', { className: 'page' },
-        el('header', {}, el('h1', {}, 'Pong'), this.soundButton, this.pauseButton),
+        el('header', {}, el('h1', {}, 'Backhand'), this.soundButton, this.pauseButton),
         this.stage
       )
     );
@@ -169,7 +169,7 @@ class PongGame extends HTMLElement {
     this.setPlaying(false);
     this.game = new Game();
     this.renderer.draw(this.game);
-    this.showOverlay('Pong', HELP,
+    this.showOverlay('Backhand', HELP,
       this.button('1 Player', () => { this.newGame(1); }, 'primary'),
       this.button('2 Players', () => { this.newGame(2); }, 'primary'));
   }
@@ -199,8 +199,8 @@ class PongGame extends HTMLElement {
   }
 }
 
-customElements.define('pong-game', PongGame);
+customElements.define('backhand-game', BackhandGame);
 
 onHostVolume((volume) => {
-  document.querySelectorAll<PongGame>('pong-game').forEach((game) => { game.setVolume(volume); });
+  document.querySelectorAll<BackhandGame>('backhand-game').forEach((game) => { game.setVolume(volume); });
 });

@@ -8,7 +8,7 @@ export default defineConfig({
     emptyOutDir: true,
     rolldownOptions: {
       output: {
-        entryFileNames: 'pong.js'
+        entryFileNames: 'backhand.js'
       }
     }
   }
