@@ -2,12 +2,13 @@ import type { GameEvent } from './game.ts';
 
 const STORAGE_KEY = 'backhand-muted';
 const OLD_STORAGE_KEY = 'pong-muted'; // from before the game was renamed
-const VOLUME = 0.08;
+const VOLUME = 0.3;
 
-const tones: Record<GameEvent, { pitch: number, seconds: number }> = {
-  paddle: { pitch: 459, seconds: 0.09 },
-  wall: { pitch: 226, seconds: 0.03 },
-  score: { pitch: 490, seconds: 0.26 }
+// Each tone falls in pitch as it fades, like something being struck
+const tones: Record<GameEvent, { from: number, to: number, seconds: number }> = {
+  paddle: { from: 640, to: 300, seconds: 0.11 },
+  wall: { from: 360, to: 200, seconds: 0.08 },
+  score: { from: 400, to: 150, seconds: 0.4 }
 };
 
 export class Sound {
@@ -40,11 +41,17 @@ export class Sound {
     if (volume === 0 || this.context === undefined) {
       return;
     }
-    const { pitch, seconds } = tones[event];
-    const oscillator = new OscillatorNode(this.context, { type: 'square', frequency: pitch });
+    const { from, to, seconds } = tones[event];
+    const start = this.context.currentTime;
+    const end = start + seconds;
+    const oscillator = new OscillatorNode(this.context, { type: 'triangle', frequency: from });
     const gain = new GainNode(this.context, { gain: VOLUME * volume });
+    oscillator.frequency.setValueAtTime(from, start);
+    oscillator.frequency.exponentialRampToValueAtTime(to, end);
+    gain.gain.setValueAtTime(VOLUME * volume, start);
+    gain.gain.exponentialRampToValueAtTime(VOLUME * volume / 1000, end);
     oscillator.connect(gain).connect(this.context.destination);
-    oscillator.start();
-    oscillator.stop(this.context.currentTime + seconds);
+    oscillator.start(start);
+    oscillator.stop(end);
   }
 }

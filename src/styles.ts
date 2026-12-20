@@ -43,7 +43,7 @@ canvas {
   justify-items: center;
   gap: 14px;
   padding: 12px;
-  background: rgb(0 0 0 / .78);
+  background: rgb(8 18 40 / .82);
   text-align: center;
 }
 h2 { margin: 0; font-size: 30px; }
