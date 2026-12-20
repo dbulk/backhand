@@ -11,6 +11,8 @@ const tones: Record<GameEvent, { pitch: number, seconds: number }> = {
 
 export class Sound {
   muted = false;
+  /** Set from outside the game, from 0 to 1. Once set, it replaces the game's own on/off setting. */
+  hostVolume: number | undefined;
   private context: AudioContext | undefined;
 
   constructor () {
@@ -33,12 +35,13 @@ export class Sound {
   }
 
   play (event: GameEvent): void {
-    if (this.muted || this.context === undefined) {
+    const volume = this.hostVolume ?? (this.muted ? 0 : 1);
+    if (volume === 0 || this.context === undefined) {
       return;
     }
     const { pitch, seconds } = tones[event];
     const oscillator = new OscillatorNode(this.context, { type: 'square', frequency: pitch });
-    const gain = new GainNode(this.context, { gain: VOLUME });
+    const gain = new GainNode(this.context, { gain: VOLUME * volume });
     oscillator.connect(gain).connect(this.context.destination);
     oscillator.start();
     oscillator.stop(this.context.currentTime + seconds);
