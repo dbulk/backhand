@@ -1,0 +1,31 @@
+{
+  "name": "pong",
+  "version": "0.0.1",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "vite",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint --ext .ts src",
+    "test": "node --test test/*.test.ts",
+    "build": "npm run typecheck && vite build"
+  },
+  "type": "module",
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^20.11.28",
+    "@typescript-eslint/eslint-plugin": "^7.7.0",
+    "@typescript-eslint/parser": "^7.7.0",
+    "eslint": "^8.57.0",
+    "eslint-config-love": "^47.0.0",
+    "eslint-plugin-import": "^2.29.1",
+    "eslint-plugin-n": "^16.6.2",
+    "eslint-plugin-promise": "^6.1.1",
+    "typescript": "^5.4.3"
+  },
+  "dependencies": {
+    "vite": "^5.2.8"
+  }
+}
