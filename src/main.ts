@@ -1,5 +1,5 @@
 import { Computer } from './computer.ts';
-import { Game, HEIGHT, LEFT, RIGHT, WINNING_SCORE } from './game.ts';
+import { Game, LEFT, RIGHT, WINNING_SCORE } from './game.ts';
 import { Input } from './input.ts';
 import { Renderer } from './renderer.ts';
 import { Sound } from './sound.ts';
@@ -28,7 +28,6 @@ class BackhandGame extends HTMLElement {
   readonly channels = ['effects'] as const;
 
   private game = new Game();
-  private pointerType = matchMedia('(pointer: fine)').matches ? 'mouse' : 'touch';
   private computer = new Computer();
   private players = 1;
   private playing = false;
@@ -64,7 +63,6 @@ class BackhandGame extends HTMLElement {
     window.addEventListener('pointermove', this.onPointer);
     window.addEventListener('blur', this.pause);
     document.addEventListener('visibilitychange', this.pause);
-    document.addEventListener('pointerlockchange', this.onLockChange);
     this.showMenu();
   }
 
@@ -76,7 +74,6 @@ class BackhandGame extends HTMLElement {
     window.removeEventListener('pointermove', this.onPointer);
     window.removeEventListener('blur', this.pause);
     document.removeEventListener('visibilitychange', this.pause);
-    document.removeEventListener('pointerlockchange', this.onLockChange);
   }
 
   /** A page that sets effects-volume, from 0 to 1, takes over from the game's own sound button */
@@ -97,27 +94,6 @@ class BackhandGame extends HTMLElement {
     return target === this || target === document.body || target === document.documentElement;
   }
 
-  private get locked (): boolean {
-    return document.pointerLockElement === this;
-  }
-
-  /** Keeps the mouse to the game while one player plays, so the paddle can't be lost off the edge. Escape lets go. */
-  private lockPointer (): void {
-    if (this.players !== 1 || this.pointerType !== 'mouse' || this.locked) {
-      return;
-    }
-    try {
-      // Refused for a moment after Escape lets go, and in some frames. The paddle still follows the pointer then.
-      Promise.resolve(this.requestPointerLock()).catch(() => { });
-    } catch { /* as above */ }
-  }
-
-  private readonly onLockChange = (): void => {
-    if (!this.locked) {
-      this.pause();
-    }
-  };
-
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     if (!this.playing || event.ctrlKey || event.metaKey || event.altKey || !this.ownsKey(event)) {
       return;
@@ -136,19 +112,10 @@ class BackhandGame extends HTMLElement {
     this.input.release(event.code);
   };
 
-  // A mouse moves the paddle from anywhere on the page, or by how far it moves once locked. A finger has to start on the game.
+  // A mouse moves the paddle from anywhere on the page. A finger has to start on the game.
   private readonly onPointer = (event: PointerEvent): void => {
-    if (event.type === 'pointerdown') {
-      this.pointerType = event.pointerType;
-    }
-    if (!this.playing) {
-      return;
-    }
-    const field = this.renderer.canvas.getBoundingClientRect();
-    if (this.locked) {
-      this.game.placePaddle(LEFT, this.game.paddles[LEFT] + event.movementY / field.height * HEIGHT);
-    } else if (event.pointerType === 'mouse' || event.composedPath().includes(this)) {
-      this.input.point(event, field, this.game, this.players);
+    if (this.playing && (event.pointerType === 'mouse' || event.composedPath().includes(this))) {
+      this.input.point(event, this.renderer.canvas.getBoundingClientRect(), this.game, this.players);
     }
   };
 
@@ -165,7 +132,6 @@ class BackhandGame extends HTMLElement {
     this.lastFrame = performance.now();
     this.unplayed = 0;
     requestAnimationFrame(this.frame);
-    this.lockPointer();
   }
 
   private readonly pause = (): void => {
@@ -204,9 +170,6 @@ class BackhandGame extends HTMLElement {
   private setPlaying (playing: boolean): void {
     this.playing = playing;
     this.input.releaseAll();
-    if (!playing && this.locked) {
-      document.exitPointerLock();
-    }
     this.stage.classList.toggle('playing', playing);
     this.overlay.hidden = playing;
     this.pauseButton.disabled = !playing;
