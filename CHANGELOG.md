@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Playing by mouse, the pointer is free again. The paddle follows it anywhere on the page, and you can click Pause
+
 ## v0.1.0 - 2026-12-20
 
 - Playing by mouse, the pointer stays with the game, so the paddle can't slip away off the edge. Escape lets go and pauses

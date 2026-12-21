@@ -15,7 +15,7 @@ Unzip the [latest release](https://github.com/dbulk/backhand/releases/latest) in
 
 It fills the box it's given, so give it a height. The `index.html` in the folder plays it on a page of its own. The sound setting is kept in `localStorage` as `backhand-muted`.
 
-While one player plays by mouse, the game holds on to the pointer so the paddle can't slip off the edge. Escape lets go and pauses.
+While one player plays by mouse, the paddle follows the pointer anywhere on the page, not just over the game.
 
 ### Sound
 
