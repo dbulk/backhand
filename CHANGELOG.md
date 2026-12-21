@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.1.1 - 2026-12-21
 
 - Playing by mouse, the pointer is free again. The paddle follows it anywhere on the page, and you can click Pause
 
