@@ -74,6 +74,7 @@ class BackhandGame extends HTMLElement {
     window.removeEventListener('pointermove', this.onPointer);
     window.removeEventListener('blur', this.pause);
     document.removeEventListener('visibilitychange', this.pause);
+    this.sound.close();
   }
 
   /** A page that sets effects-volume, from 0 to 1, takes over from the game's own sound button */
