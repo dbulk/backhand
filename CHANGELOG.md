@@ -3,6 +3,7 @@
 ## Unreleased
 
 - For sites: removing the game from the page also stops its audio
+- Pausing and resuming very quickly no longer makes the game draw everything twice
 
 ## v0.1.2 - 2026-12-21
 
