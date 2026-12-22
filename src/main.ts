@@ -31,6 +31,7 @@ class BackhandGame extends HTMLElement {
   private computer = new Computer();
   private players = 1;
   private playing = false;
+  private request = 0; // the next frame, to cancel it
   private lastFrame = 0;
   private unplayed = 0; // seconds of real time not yet stepped through
 
@@ -132,7 +133,7 @@ class BackhandGame extends HTMLElement {
     this.setPlaying(true);
     this.lastFrame = performance.now();
     this.unplayed = 0;
-    requestAnimationFrame(this.frame);
+    this.request = requestAnimationFrame(this.frame);
   }
 
   private readonly pause = (): void => {
@@ -162,7 +163,7 @@ class BackhandGame extends HTMLElement {
     }
     this.renderer.draw(this.game);
     if (this.game.winner === null) {
-      requestAnimationFrame(this.frame);
+      this.request = requestAnimationFrame(this.frame);
     } else {
       this.showWinner();
     }
@@ -170,6 +171,7 @@ class BackhandGame extends HTMLElement {
 
   private setPlaying (playing: boolean): void {
     this.playing = playing;
+    cancelAnimationFrame(this.request); // or resuming before it's due would run two loops
     this.input.releaseAll();
     this.stage.classList.toggle('playing', playing);
     this.overlay.hidden = playing;
