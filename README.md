@@ -13,7 +13,7 @@ Unzip the [latest release](https://github.com/dbulk/backhand/releases/latest) in
 <backhand-game style="height: 700px"></backhand-game>
 ```
 
-It fills the box it's given, so give it a height. The `index.html` in the folder plays it on a page of its own. The sound setting is kept in `localStorage` as `backhand-muted`.
+It fills the box it's given, so give it a height. The `index.html` in the folder plays it on a page of its own. `icon.svg` and `apple-touch-icon.png` are the game's icons, for your pages to use. The sound setting is kept in `localStorage` as `backhand-muted`.
 
 While one player plays by mouse, the paddle follows the pointer anywhere on the page, not just over the game.
 
