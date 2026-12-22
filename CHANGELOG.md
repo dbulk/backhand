@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.2 - 2026-12-21
+
+- The game has its own icon for browser tabs and home screens
+
 ## v0.1.1 - 2026-12-21
 
 - Playing by mouse, the pointer is free again. The paddle follows it anywhere on the page, and you can click Pause
