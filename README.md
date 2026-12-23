@@ -13,7 +13,7 @@ Unzip the [latest release](https://github.com/dbulk/backhand/releases/latest) in
 <backhand-game style="height: 700px"></backhand-game>
 ```
 
-It fills the box it's given, so give it a height. The `index.html` in the folder plays it on a page of its own. `icon.svg` and `apple-touch-icon.png` are the game's icons, for your pages to use. The sound setting is kept in `localStorage` as `backhand-muted`.
+It fills the box it's given, so give it a height. The `index.html` in the folder plays it on a page of its own. `icon.svg` and `apple-touch-icon.png` are the game's icons, for your pages to use. The sound setting is kept in `localStorage` as `backhand-muted`, and the number of players as `backhand-players`.
 
 While one player plays by mouse, the game holds on to the pointer so the paddle can't be lost off the edge, and shows that Escape releases it, which also pauses. Where the browser won't allow that, as in a frame without `allow="pointer-lock"`, the paddle follows the pointer anywhere on the page.
 
@@ -32,3 +32,5 @@ document.querySelector('backhand-game').setAttribute('effects-volume', '0.5');
 ## License
 
 [MIT](LICENSE)
+
+The logo's lettering is from Racing Sans One by Impallari Type, under the SIL Open Font License.
