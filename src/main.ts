@@ -1,9 +1,13 @@
+import { makeRally } from './backdrop.ts';
 import { Computer } from './computer.ts';
+import { el } from './dom.ts';
 import { Game, HEIGHT, LEFT, RIGHT, WINNING_SCORE } from './game.ts';
 import { Input } from './input.ts';
+import { LOGO } from './logo.ts';
 import { Mouse } from './mouse.ts';
 import { Renderer } from './renderer.ts';
 import { Sound } from './sound.ts';
+import { StartScreen, choose } from './start.ts';
 import styles from './styles.ts';
 
 const STEP = 1 / 240;
@@ -13,14 +17,24 @@ const HELP = `First to ${WINNING_SCORE} wins. P pauses.
 1 player: mouse, touch, W/S or ↑/↓
 2 players: W/S on the left, ↑/↓ on the right, or touch`;
 
-function el<K extends keyof HTMLElementTagNameMap> (
-  tag: K,
-  props: Partial<HTMLElementTagNameMap[K]> = {},
-  ...children: Array<Node | string>
-): HTMLElementTagNameMap[K] {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
+const CREDITS = `Made by Dave Bulkin
+Code under the MIT license
+Logo lettering from Racing Sans One by Impallari Type`;
+
+const PLAYERS_KEY = 'backhand-players';
+
+function loadPlayers (): number {
+  try {
+    return localStorage.getItem(PLAYERS_KEY) === '2' ? 2 : 1;
+  } catch {
+    return 1; // storage can be blocked
+  }
+}
+
+function savePlayers (players: number): void {
+  try {
+    localStorage.setItem(PLAYERS_KEY, String(players));
+  } catch { /* As above */ }
 }
 
 class BackhandGame extends HTMLElement {
@@ -30,7 +44,7 @@ class BackhandGame extends HTMLElement {
 
   private game = new Game();
   private computer = new Computer();
-  private players = 1;
+  private players = loadPlayers();
   private playing = false;
   private request = 0; // the next frame, to cancel it
   private lastFrame = 0;
@@ -62,12 +76,27 @@ class BackhandGame extends HTMLElement {
     this.stage
   );
 
+  private readonly start = new StartScreen({
+    name: 'Backhand',
+    logo: LOGO,
+    backdrop: makeRally(),
+    choices: choose('Players', [['1', '1 Player'], ['2', '2 Players']], this.players === 2 ? '2' : '1', (players) => {
+      this.players = Number(players);
+      savePlayers(this.players);
+    }),
+    onPlay: () => { this.newGame(); },
+    pages: {
+      'How to Play': () => [HELP],
+      Credits: () => [CREDITS]
+    }
+  });
+
   constructor () {
     super();
     this.renderer.canvas.role = 'img';
     this.renderer.canvas.ariaLabel = 'Backhand court';
     this.renderer.canvas.addEventListener('click', () => { this.holdMouse(); });
-    this.attachShadow({ mode: 'open' }).append(el('style', {}, styles), this.page);
+    this.attachShadow({ mode: 'open' }).append(el('style', {}, styles), this.page, this.start.element);
     this.showSound();
   }
 
@@ -85,6 +114,7 @@ class BackhandGame extends HTMLElement {
 
   disconnectedCallback (): void {
     this.setPlaying(false);
+    this.start.stop();
     this.connection.abort();
     window.removeEventListener('keydown', this.onKeyDown);
     window.removeEventListener('keyup', this.onKeyUp);
@@ -114,6 +144,10 @@ class BackhandGame extends HTMLElement {
   }
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
+    if (this.start.shown && event.key === 'Escape' && this.ownsKey(event)) {
+      this.start.back();
+      return;
+    }
     if (!this.playing || event.ctrlKey || event.metaKey || event.altKey || !this.ownsKey(event)) {
       return;
     }
@@ -151,8 +185,9 @@ class BackhandGame extends HTMLElement {
     }
   };
 
-  private newGame (players: number): void {
-    this.players = players;
+  private newGame (): void {
+    this.start.hide();
+    this.page.hidden = false;
     this.game = new Game();
     this.computer = new Computer();
     this.play();
@@ -214,11 +249,9 @@ class BackhandGame extends HTMLElement {
 
   private showMenu (): void {
     this.setPlaying(false);
-    this.game = new Game();
-    this.renderer.draw(this.game);
-    this.showOverlay('Backhand', HELP,
-      this.button('1 Player', () => { this.newGame(1); }, 'primary'),
-      this.button('2 Players', () => { this.newGame(2); }, 'primary'));
+    this.page.hidden = true;
+    this.start.show();
+    this.start.focus();
   }
 
   private showWinner (): void {
@@ -228,7 +261,7 @@ class BackhandGame extends HTMLElement {
       ? (leftWon ? 'You win!' : 'Computer wins')
       : `${leftWon ? 'Left' : 'Right'} player wins!`;
     this.showOverlay(title, this.game.score.join(' – '),
-      this.button('Play Again', () => { this.newGame(this.players); }, 'primary'),
+      this.button('Play Again', () => { this.newGame(); }, 'primary'),
       this.button('Menu', () => { this.showMenu(); }));
   }
 
