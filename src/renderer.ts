@@ -45,10 +45,12 @@ export class Renderer {
     this.context = context;
   }
 
-  draw (game: Game): void {
+  draw (game: Game, showScore = true): void {
     this.drawCourt();
-    this.drawScore(game.score[LEFT], WIDTH / 2 - SERVICE_LINE / 2);
-    this.drawScore(game.score[RIGHT], WIDTH / 2 + SERVICE_LINE / 2);
+    if (showScore) {
+      this.drawScore(game.score[LEFT], WIDTH / 2 - SERVICE_LINE / 2);
+      this.drawScore(game.score[RIGHT], WIDTH / 2 + SERVICE_LINE / 2);
+    }
     this.drawPaddle(PADDLE_INSET, game.paddles[LEFT], PADDLES[LEFT]);
     this.drawPaddle(WIDTH - PADDLE_INSET - PADDLE_WIDTH, game.paddles[RIGHT], PADDLES[RIGHT]);
 
