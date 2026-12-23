@@ -1,6 +1,7 @@
 import { Computer } from './computer.ts';
-import { Game, LEFT, RIGHT, WINNING_SCORE } from './game.ts';
+import { Game, HEIGHT, LEFT, RIGHT, WINNING_SCORE } from './game.ts';
 import { Input } from './input.ts';
+import { Mouse } from './mouse.ts';
 import { Renderer } from './renderer.ts';
 import { Sound } from './sound.ts';
 import styles from './styles.ts';
@@ -35,6 +36,19 @@ class BackhandGame extends HTMLElement {
   private lastFrame = 0;
   private unplayed = 0; // seconds of real time not yet stepped through
 
+  private connection = new AbortController(); // ends when the game leaves the page
+  private readonly heldLabel = el('p', { className: 'held' });
+  private readonly mouse = new Mouse(this, (held) => {
+    this.page.classList.toggle('holding', held);
+    if (held) { // in full screen, Escape would leave that as well
+      const key = document.fullscreenElement === null ? 'Esc' : 'P';
+      this.heldLabel.replaceChildren('Press ', el('kbd', {}, key), ' to release the mouse');
+    }
+    if (!held) {
+      this.pause();
+    }
+  });
+
   private readonly input = new Input();
   private readonly renderer = new Renderer();
   private readonly sound = new Sound();
@@ -42,22 +56,24 @@ class BackhandGame extends HTMLElement {
   private readonly pauseButton = this.button('Pause', () => { this.pause(); });
   private readonly overlay = el('div', { className: 'overlay' });
   private readonly stage = el('div', { className: 'stage' }, this.renderer.canvas, this.overlay);
+  private readonly page = el('div', { className: 'page' },
+    el('header', {}, el('h1', {}, 'Backhand'), this.soundButton, this.pauseButton,
+      this.heldLabel),
+    this.stage
+  );
 
   constructor () {
     super();
     this.renderer.canvas.role = 'img';
     this.renderer.canvas.ariaLabel = 'Backhand court';
-    this.attachShadow({ mode: 'open' }).append(
-      el('style', {}, styles),
-      el('div', { className: 'page' },
-        el('header', {}, el('h1', {}, 'Backhand'), this.soundButton, this.pauseButton),
-        this.stage
-      )
-    );
+    this.renderer.canvas.addEventListener('click', () => { this.holdMouse(); });
+    this.attachShadow({ mode: 'open' }).append(el('style', {}, styles), this.page);
     this.showSound();
   }
 
   connectedCallback (): void {
+    this.connection = new AbortController();
+    this.mouse.listen(this.connection.signal);
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
     window.addEventListener('pointerdown', this.onPointer);
@@ -69,6 +85,7 @@ class BackhandGame extends HTMLElement {
 
   disconnectedCallback (): void {
     this.setPlaying(false);
+    this.connection.abort();
     window.removeEventListener('keydown', this.onKeyDown);
     window.removeEventListener('keyup', this.onKeyUp);
     window.removeEventListener('pointerdown', this.onPointer);
@@ -114,9 +131,22 @@ class BackhandGame extends HTMLElement {
     this.input.release(event.code);
   };
 
-  // A mouse moves the paddle from anywhere on the page. A finger has to start on the game.
+  /** Two players are both on the keyboard, or touching */
+  private holdMouse (): void {
+    if (this.playing && this.players === 1) {
+      this.mouse.hold();
+    }
+  }
+
+  // A held mouse moves the paddle by how far it goes, and a free one from anywhere on the page. A finger has to start on the game.
   private readonly onPointer = (event: PointerEvent): void => {
-    if (this.playing && (event.pointerType === 'mouse' || event.composedPath().includes(this))) {
+    if (!this.playing) {
+      return;
+    }
+    if (this.mouse.held) {
+      const { height } = this.renderer.canvas.getBoundingClientRect();
+      this.game.placePaddle(LEFT, this.game.paddles[LEFT] + event.movementY / height * HEIGHT);
+    } else if (event.pointerType === 'mouse' || event.composedPath().includes(this)) {
       this.input.point(event, this.renderer.canvas.getBoundingClientRect(), this.game, this.players);
     }
   };
@@ -133,6 +163,7 @@ class BackhandGame extends HTMLElement {
     this.setPlaying(true);
     this.lastFrame = performance.now();
     this.unplayed = 0;
+    this.holdMouse();
     this.request = requestAnimationFrame(this.frame);
   }
 
@@ -173,6 +204,9 @@ class BackhandGame extends HTMLElement {
     this.playing = playing;
     cancelAnimationFrame(this.request); // or resuming before it's due would run two loops
     this.input.releaseAll();
+    if (!playing) {
+      this.mouse.release();
+    }
     this.stage.classList.toggle('playing', playing);
     this.overlay.hidden = playing;
     this.pauseButton.disabled = !playing;
