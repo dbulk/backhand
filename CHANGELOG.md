@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Playing by mouse against the computer, the game holds on to the pointer again, so you can't lose it off the edge. It now says so on screen: press Esc to release it and pause, or P to stay in full screen
 - For sites: removing the game from the page also stops its audio
 - Pausing and resuming very quickly no longer makes the game draw everything twice
 

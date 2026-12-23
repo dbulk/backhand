@@ -34,6 +34,12 @@ button:focus-visible { outline: 3px solid #4b8fe2; outline-offset: 2px; }
 @media (hover: hover) { button:enabled:hover { filter: brightness(1.15); } }
 .primary { background: #2f6fbd; color: #fff; }
 
+/* While the game holds the mouse, nothing can be clicked, so this takes the place of the buttons */
+.held { display: none; margin: 0; min-height: 38px; align-content: center; font-size: 14px; text-align: right; }
+.holding .held { display: block; }
+.holding header button { display: none; }
+kbd { padding: 1px 6px; border: 1px solid currentcolor; border-radius: 4px; font: 600 12px system-ui, sans-serif; }
+
 .stage { position: relative; }
 canvas {
   display: block;
