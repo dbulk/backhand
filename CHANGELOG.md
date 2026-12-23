@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- After a pause, a 3, 2, 1 shows over the court before play carries on, so you can see where the ball is
 - The game opens on a start screen, with a rally going on behind it. Choose 1 or 2 players there, and it remembers. How to play and credits open inside it
 
 ## v0.2.0 - 2026-12-22
