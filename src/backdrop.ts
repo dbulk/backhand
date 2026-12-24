@@ -1,7 +1,7 @@
+import { Scene } from '@dbulk/game-shell';
 import { Computer } from './computer.ts';
 import { Game, HEIGHT, LEFT, PADDLE_SPEED, WIDTH } from './game.ts';
 import { Renderer } from './renderer.ts';
-import { Scene } from './scene.ts';
 
 const STILL = 3; // seconds in, with the ball in play
 const STEP = 1 / 240;
