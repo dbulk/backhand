@@ -1,7 +1,6 @@
+import type { Volume } from '@dbulk/game-shell';
 import type { GameEvent } from './game.ts';
 
-const STORAGE_KEY = 'backhand-muted';
-const OLD_STORAGE_KEY = 'pong-muted'; // from before the game was renamed
 const VOLUME = 0.3;
 
 // Each tone falls in pitch as it fades, like something being struck
@@ -12,15 +11,11 @@ const tones: Record<GameEvent, { from: number, to: number, seconds: number }> = 
 };
 
 export class Sound {
-  muted = false;
-  /** Set from outside the game, from 0 to 1. Once set, it replaces the game's own on/off setting. */
-  hostVolume: number | undefined;
+  private readonly volume: Volume;
   private context: AudioContext | undefined;
 
-  constructor () {
-    try {
-      this.muted = (localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(OLD_STORAGE_KEY)) === 'true';
-    } catch { /* Storage can be blocked; the setting just won't be kept */ }
+  constructor (volume: Volume) {
+    this.volume = volume;
   }
 
   /** Browsers only allow sound after a click or key press, so call this from one */
@@ -35,15 +30,8 @@ export class Sound {
     this.context = undefined;
   }
 
-  toggle (): void {
-    this.muted = !this.muted;
-    try {
-      localStorage.setItem(STORAGE_KEY, String(this.muted));
-    } catch { /* As above */ }
-  }
-
   play (event: GameEvent): void {
-    const volume = this.hostVolume ?? (this.muted ? 0 : 1);
+    const volume = this.volume.of('effects');
     if (volume === 0 || this.context === undefined) {
       return;
     }
