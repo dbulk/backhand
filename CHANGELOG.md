@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.0 - 2026-12-24
 
 - Full screen is bigger: the court takes the whole height of a wide screen, with sharper drawing, and the buttons and text are larger to match
 
