@@ -8,14 +8,14 @@ const styles = `
   background: #17181a;
 }
 /* As wide as its height leaves room for */
-.page { width: min(100%, max(320px, calc((100cqh - 74px) * 4 / 3))); margin: 0 auto; padding: 10px; }
-header { margin-bottom: 10px; }
+.page { width: min(100%, max(calc(320 * var(--px)), calc((100cqh - calc(74 * var(--px))) * 4 / 3))); margin: 0 auto; padding: calc(10 * var(--px)); }
+header { margin-bottom: calc(10 * var(--px)); }
 
 /* While the game holds the mouse, nothing can be clicked, so this takes the place of the buttons */
-.held { display: none; margin: 0; min-height: 38px; align-content: center; font-size: 14px; text-align: right; }
+.held { display: none; margin: 0; min-height: calc(38 * var(--px)); align-content: center; font-size: calc(14 * var(--px)); text-align: right; }
 .holding .held { display: block; }
 .holding header button { display: none; }
-kbd { padding: 1px 6px; border: 1px solid currentcolor; border-radius: 4px; font: 600 12px system-ui, sans-serif; }
+kbd { padding: 1px calc(6 * var(--px)); border: 1px solid currentcolor; border-radius: calc(4 * var(--px)); font: 600 calc(12 * var(--px)) system-ui, sans-serif; }
 
 canvas {
   display: block;
@@ -26,6 +26,24 @@ canvas {
   -webkit-user-select: none;
 }
 .playing canvas { cursor: none; }
+
+/* On a big wide screen the name and buttons go beside the play, which gets the whole height */
+@container (min-aspect-ratio: 17/10) and (min-height: 700px) {
+  .page { width: calc(100cqh * 4 / 3); padding: 0; }
+  header {
+    position: absolute;
+    inset: calc(12 * var(--px)) calc(12 * var(--px)) auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    margin: 0;
+    pointer-events: none;
+  }
+  header h1 { grid-row: 1 / 9; }
+  header button { grid-column: 2; pointer-events: auto; }
+  .held { grid-column: 2; width: min-content; min-width: calc(100 * var(--px)); }
+  canvas { border-block: 0; }
+}
 
 .start { --go: #5fe3c0; --on-go: #06251d; --veil: rgb(8 18 40 / .8); }
 .start canvas { border: 0; }

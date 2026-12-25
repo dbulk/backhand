@@ -2,7 +2,7 @@ import {
   BALL_SIZE, HEIGHT, LEFT, PADDLE_HEIGHT, PADDLE_INSET, PADDLE_WIDTH, RIGHT, WIDTH, type Game
 } from './game.ts';
 
-const RESOLUTION = 2; // canvas pixels per field unit, to stay sharp on dense screens
+const MIN_RESOLUTION = 2; // canvas pixels per field unit. It's more where it's shown larger, to stay sharp.
 const HOTTEST = 40; // paddle hits, well past the ball's top speed, so that long rallies keep changing
 
 const SIDELINE = 60; // from the top and bottom
@@ -35,17 +35,26 @@ export class Renderer {
   private trail: Point[] = []; // where the ball has been, newest first
 
   constructor () {
-    this.canvas.width = WIDTH * RESOLUTION;
-    this.canvas.height = HEIGHT * RESOLUTION;
     const context = this.canvas.getContext('2d');
     if (context === null) {
       throw new Error('This browser has no 2D canvas');
     }
-    context.scale(RESOLUTION, RESOLUTION);
     this.context = context;
+    this.fit();
+  }
+
+  private fit (): void {
+    const resolution = Math.max(MIN_RESOLUTION, this.canvas.clientWidth * window.devicePixelRatio / WIDTH);
+    const width = Math.round(WIDTH * resolution);
+    if (this.canvas.width !== width) { // setting it clears the canvas and all its settings
+      this.canvas.width = width;
+      this.canvas.height = Math.round(HEIGHT * resolution);
+      this.context.scale(resolution, resolution);
+    }
   }
 
   draw (game: Game, showScore = true): void {
+    this.fit();
     this.drawCourt();
     if (showScore) {
       this.drawScore(game.score[LEFT], WIDTH / 2 - SERVICE_LINE / 2);
