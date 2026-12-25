@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.1 - 2026-12-24
 
 - On a phone held upright, the court stands on end with your paddle at the bottom. Sideways, it takes the whole height
 - Menu, on the pause screen, goes back to the start screen, where you can resume
