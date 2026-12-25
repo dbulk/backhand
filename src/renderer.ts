@@ -32,6 +32,8 @@ export class Renderer {
   readonly canvas = document.createElement('canvas');
   private readonly context: CanvasRenderingContext2D;
   private ball: Point | undefined;
+  /** Whether the court stands on end, for a box that's taller than wide, with the left paddle at the bottom */
+  turned = false;
   private trail: Point[] = []; // where the ball has been, newest first
 
   constructor () {
@@ -44,12 +46,18 @@ export class Renderer {
   }
 
   private fit (): void {
-    const resolution = Math.max(MIN_RESOLUTION, this.canvas.clientWidth * window.devicePixelRatio / WIDTH);
-    const width = Math.round(WIDTH * resolution);
-    if (this.canvas.width !== width) { // setting it clears the canvas and all its settings
+    const [across, down] = this.turned ? [HEIGHT, WIDTH] : [WIDTH, HEIGHT];
+    const resolution = Math.max(MIN_RESOLUTION, this.canvas.clientWidth * window.devicePixelRatio / across);
+    const width = Math.round(across * resolution);
+    const height = Math.round(down * resolution);
+    if (this.canvas.width !== width || this.canvas.height !== height) {
       this.canvas.width = width;
-      this.canvas.height = Math.round(HEIGHT * resolution);
-      this.context.scale(resolution, resolution);
+      this.canvas.height = height;
+    }
+    if (this.turned) {
+      this.context.setTransform(0, -resolution, resolution, 0, 0, height);
+    } else {
+      this.context.setTransform(resolution, 0, 0, resolution, 0, 0);
     }
   }
 
@@ -102,7 +110,13 @@ export class Renderer {
     context.font = '600 80px system-ui, sans-serif';
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    context.fillText(String(score), x, SCORE_Y);
+    context.save();
+    context.translate(x, SCORE_Y);
+    if (this.turned) {
+      context.rotate(Math.PI / 2); // the right way up again
+    }
+    context.fillText(String(score), 0, 0);
+    context.restore();
   }
 
   /** Each serve is a new ball, which starts a new trail */

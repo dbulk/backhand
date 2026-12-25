@@ -9,6 +9,9 @@ const styles = `
 }
 /* As wide as its height leaves room for */
 .page { width: min(100%, max(calc(320 * var(--px)), calc((100cqh - calc(74 * var(--px))) * 4 / 3))); margin: 0 auto; padding: calc(10 * var(--px)); }
+/* Or stood on end, to the edges */
+.turned.page { width: min(100%, max(calc(240 * var(--px)), (100cqh - calc(58 * var(--px))) * 3 / 4)); padding: calc(10 * var(--px)) 0 0; }
+.turned header { padding: 0 calc(10 * var(--px)); }
 header { margin-bottom: calc(10 * var(--px)); }
 
 /* While the game holds the mouse, nothing can be clicked, so this takes the place of the buttons */
@@ -27,8 +30,8 @@ canvas {
 }
 .playing canvas { cursor: none; }
 
-/* On a big wide screen the name and buttons go beside the play, which gets the whole height */
-@container (min-aspect-ratio: 17/10) and (min-height: 700px) {
+/* In a wide box the name and buttons go beside the play, which gets the whole height */
+@container (min-aspect-ratio: 17/10) {
   .page { width: calc(100cqh * 4 / 3); padding: 0; }
   header {
     position: absolute;

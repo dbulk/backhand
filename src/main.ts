@@ -34,7 +34,8 @@ keepOldSetting();
 class BackhandGame extends Shell {
   private game = new Game();
   private computer = new Computer();
-  private players = this.store.load('players') === 2 ? 2 : 1;
+  private chosen = this.store.load('players') === 2 ? 2 : 1; // players, for the next game
+  private players = this.chosen;
   private request = 0; // the next frame, to cancel it
   private lastFrame = 0;
   private unplayed = 0; // seconds of real time not yet stepped through
@@ -56,9 +57,9 @@ class BackhandGame extends Shell {
   protected readonly sound = new Sound(this.volume);
   protected readonly logo = LOGO;
   protected readonly backdrop = makeRally();
-  protected readonly choices = choose('Players', [['1', '1 Player'], ['2', '2 Players']], this.players === 2 ? '2' : '1', (players) => {
-    this.players = Number(players);
-    this.store.save('players', this.players);
+  protected readonly choices = choose('Players', [['1', '1 Player'], ['2', '2 Players']], this.chosen === 2 ? '2' : '1', (players) => {
+    this.chosen = Number(players);
+    this.store.save('players', this.chosen);
   });
 
   constructor () {
@@ -71,6 +72,7 @@ class BackhandGame extends Shell {
   }
 
   protected newGame (): void {
+    this.players = this.chosen;
     this.game = new Game();
     this.computer = new Computer();
   }
@@ -110,6 +112,10 @@ class BackhandGame extends Shell {
     window.addEventListener('pointerdown', this.onPointer, { signal });
     window.addEventListener('pointermove', this.onPointer, { signal });
     window.addEventListener('blur', this.pause, { signal });
+    const resizing = new ResizeObserver(this.turn);
+    resizing.observe(this);
+    signal.addEventListener('abort', () => { resizing.disconnect(); });
+    this.turn();
   }
 
   protected keyDown (event: KeyboardEvent): void {
@@ -117,11 +123,22 @@ class BackhandGame extends Shell {
       this.pause();
       return;
     }
-    if (event.code === 'ArrowUp' || event.code === 'ArrowDown') {
+    if (event.code.startsWith('Arrow')) {
       event.preventDefault(); // no scrolling
     }
-    this.input.press(event.code);
+    this.input.press(event.code, this.renderer.turned);
   }
+
+  /** Stands the court on end in a tall box, such as a phone held upright */
+  private readonly turn = (): void => {
+    const turned = this.clientHeight > this.clientWidth;
+    if (turned !== this.renderer.turned) {
+      this.pause(); // it's not where it was
+      this.renderer.turned = turned;
+      this.page.classList.toggle('turned', turned);
+      this.renderer.draw(this.game);
+    }
+  };
 
   /** Two players are both on the keyboard, or touching */
   private holdMouse (): void {
@@ -136,10 +153,11 @@ class BackhandGame extends Shell {
       return;
     }
     if (this.mouse.held) {
-      const { height } = this.renderer.canvas.getBoundingClientRect();
-      this.game.placePaddle(LEFT, this.game.paddles[LEFT] + event.movementY / height * HEIGHT);
+      const { width, height } = this.renderer.canvas.getBoundingClientRect();
+      const moved = this.renderer.turned ? event.movementX / width : event.movementY / height;
+      this.game.placePaddle(LEFT, this.game.paddles[LEFT] + moved * HEIGHT);
     } else if (event.pointerType === 'mouse' || event.composedPath().includes(this)) {
-      this.input.point(event, this.renderer.canvas.getBoundingClientRect(), this.game, this.players);
+      this.input.point(event, this.renderer.canvas.getBoundingClientRect(), this.game, this.players, this.renderer.turned);
     }
   };
 
@@ -170,7 +188,7 @@ class BackhandGame extends Shell {
     const leftWon = this.game.winner === LEFT;
     const title = this.players === 1
       ? (leftWon ? 'You win!' : 'Computer wins')
-      : `${leftWon ? 'Left' : 'Right'} player wins!`;
+      : `${this.renderer.turned ? (leftWon ? 'Bottom' : 'Top') : (leftWon ? 'Left' : 'Right')} player wins!`;
     this.finish(title, { note: this.game.score.join(' – ') });
   }
 }
