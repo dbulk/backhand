@@ -1,4 +1,4 @@
-import { Store, choose, el } from '@dbulk/game-shell';
+import { Store, choose, el, link } from '@dbulk/game-shell';
 import { Shell, type Content } from '@dbulk/game-shell/shell';
 import { makeRally } from './backdrop.ts';
 import { Computer } from './computer.ts';
@@ -18,9 +18,13 @@ const HELP = `First to ${WINNING_SCORE} wins. P pauses.
 1 player: mouse, touch, W/S or ↑/↓
 2 players: W/S on the left, ↑/↓ on the right, or touch`;
 
-const CREDITS = `Made by Dave Bulkin
-Code under the MIT license
-Logo lettering from Racing Sans One by Impallari Type`;
+const REPO = 'https://github.com/dbulk/backhand';
+
+const credits = (): Content => [
+  el('p', {}, 'Made by ', link('Dave Bulkin', 'https://dave.bulkin.net'),
+    '\nCode on ', link('GitHub', REPO), ', under the ', link('MIT license', `${REPO}/blob/main/LICENSE`),
+    '\nLogo lettering from ', link('Racing Sans One', 'https://fonts.google.com/specimen/Racing+Sans+One'), ' by Impallari Type')
+];
 
 /** Keeps the sound setting from before the game was renamed */
 function keepOldSetting (): void {
@@ -99,7 +103,7 @@ class BackhandGame extends Shell {
   }
 
   protected creditsContent (): Content {
-    return [CREDITS];
+    return credits();
   }
 
   protected pauseContent (): Content {
